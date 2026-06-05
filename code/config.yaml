@@ -1,0 +1,62 @@
+project:
+  title: "网易云音乐颜人中五首歌曲评论数据爬取与情感可视化分析"
+  artist: "颜人中"
+
+songs:
+  - name: "晚安"
+    id: 1359356908
+    image: "assets/images/wanan.jpg"
+  - name: "嗜好"
+    id: 1391891631
+    image: "assets/images/shihao.jpg"
+  - name: "夏夜最后的烟火"
+    id: 1482867143
+    image: "assets/images/xiaye.jpg"
+  - name: "好喜欢你"
+    id: 1381794108
+    image: "assets/images/haoxihuan.jpg"
+  - name: "有些"
+    id: 1406649619
+    image: "assets/images/youxie.jpg"
+
+artist_profile:
+  name: "颜人中"
+  english_name: "Ele Yan"
+  image: "assets/images/artist.jpg"
+  bio: "颜人中，英文名 Ele Yan，本名颜仲瑄，1994 年 6 月 17 日出生于台湾，是华语流行音乐创作型男歌手。他早期以网络翻唱被更多听众看见，2019 年推出个人首支单曲《晚安》后在网易云音乐评论区形成强烈共鸣，随后《嗜好》《有些》《好喜欢你》《夏夜最后的烟火》等作品持续强化了他温柔、夜晚、遗憾与陪伴感交织的声音标签。"
+  milestones:
+    - year: "1994"
+      title: "出生于台湾"
+      detail: "本名颜仲瑄，后来以 Ele Yan / 颜人中作为艺名活动。"
+    - year: "2019"
+      title: "《晚安》走红"
+      detail: "个人首支单曲让“晚安式情绪”成为评论区高频叙事入口。"
+    - year: "2020-2021"
+      title: "代表作扩散"
+      detail: "《嗜好》《有些》《好喜欢你》等歌曲延续失恋、陪伴、青春记忆等主题。"
+    - year: "现在"
+      title: "从歌曲到评论文化"
+      detail: "网易云评论区成为听众写下个人故事与情绪回声的空间。"
+  sources:
+    - label: "中文百科：颜人中"
+      url: "https://wikis.tw/%E9%A1%8F%E4%BA%BA%E4%B8%AD"
+    - label: "中国青年网：网易云音乐硬地围炉夜报道"
+      url: "https://fun.youth.cn/gnzx/202104/t20210427_12894579.htm"
+
+crawl:
+  target_comments_per_song: 5000
+  sample_comments_per_song: 200
+  page_size: 100
+  max_pages_per_song: 300
+  request_interval_seconds: 1.2
+  timeout_seconds: 12
+  max_retries: 4
+  cookie: ""
+  user_agent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0 Safari/537.36"
+
+paths:
+  raw_csv: "data/raw/comments_raw.csv"
+  processed_csv: "data/processed/comments_processed.csv"
+  checkpoint_json: "data/raw/checkpoints.json"
+  report_html: "reports/html/index.html"
+  stopwords: "assets/stopwords.txt"

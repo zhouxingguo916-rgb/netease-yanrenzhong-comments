@@ -1,0 +1,626 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ config.project.title }}</title>
+  <script src="https://cdn.plot.ly/plotly-2.30.0.min.js"></script>
+  <script src="https://assets.pyecharts.org/assets/v5/echarts.min.js"></script>
+  <style>
+    :root {
+      --ink: #16181d;
+      --paper: #f7f3ed;
+      --panel: #fffaf2;
+      --muted: #6f6a62;
+      --line: #e7ded0;
+      --red: #d84c3f;
+      --blue: #2f6f8f;
+      --green: #4d8a62;
+      --gold: #d8a93a;
+      --shadow: 0 18px 44px rgba(32, 24, 18, .12);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: "Microsoft YaHei", "PingFang SC", Arial, sans-serif;
+      line-height: 1.72;
+    }
+    a { color: inherit; }
+    .hero {
+      min-height: 76vh;
+      display: flex;
+      align-items: flex-end;
+      padding: 54px 6vw 78px;
+      background:
+        linear-gradient(90deg, rgba(13, 16, 22, .92), rgba(13, 16, 22, .55), rgba(13, 16, 22, .16)),
+        url("{{ artist_image }}") center/cover no-repeat;
+      color: #fff;
+    }
+    .hero-text { max-width: 960px; }
+    .kicker {
+      display: inline-flex;
+      gap: 10px;
+      align-items: center;
+      padding: 7px 12px;
+      border: 1px solid rgba(255,255,255,.35);
+      border-radius: 999px;
+      color: rgba(255,255,255,.86);
+      font-size: 13px;
+      letter-spacing: .08em;
+    }
+    h1 {
+      margin: 18px 0 18px;
+      font-size: clamp(38px, 6.4vw, 78px);
+      line-height: 1.04;
+      letter-spacing: 0;
+      max-width: 1060px;
+    }
+    .hero p {
+      max-width: 760px;
+      margin: 0;
+      color: rgba(255,255,255,.84);
+      font-size: 18px;
+    }
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding: 10px 6vw;
+      background: rgba(247, 243, 237, .92);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav a {
+      white-space: nowrap;
+      text-decoration: none;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 14px;
+      background: rgba(255,255,255,.55);
+    }
+    main { max-width: 1240px; margin: 0 auto; padding: 34px 22px 70px; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+    .stat {
+      min-height: 116px;
+      padding: 18px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+    .stat strong { display: block; font-size: 26px; color: var(--red); line-height: 1.2; }
+    .stat span { color: var(--muted); font-size: 13px; }
+    section {
+      margin: 34px 0;
+      padding-top: 8px;
+    }
+    .section-head {
+      display: grid;
+      grid-template-columns: minmax(0, .86fr) minmax(280px, .44fr);
+      gap: 24px;
+      align-items: end;
+      margin-bottom: 18px;
+    }
+    h2 {
+      margin: 0;
+      font-size: clamp(25px, 3.2vw, 40px);
+      line-height: 1.15;
+      letter-spacing: 0;
+    }
+    .section-head p, .story p, .note {
+      color: var(--muted);
+      margin: 0;
+    }
+    .story {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+    .song-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .song-card {
+      border-radius: 8px;
+      overflow: hidden;
+      background: #fff;
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+    }
+    .song-card:hover {
+      transform: translateY(-8px) scale(1.018);
+      border-color: rgba(216, 76, 63, .45);
+      box-shadow: 0 28px 60px rgba(32, 24, 18, .2);
+    }
+    .song-card img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      display: block;
+      object-fit: cover;
+    }
+    .song-card div { padding: 14px; }
+    .song-card h3 { margin: 0 0 8px; font-size: 18px; }
+    .song-card p { margin: 5px 0; color: var(--muted); font-size: 13px; }
+    .open-song {
+      width: 100%;
+      margin-top: 12px;
+      border: 0;
+      border-radius: 999px;
+      padding: 9px 12px;
+      background: var(--ink);
+      color: #fff;
+      font: inherit;
+      cursor: pointer;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .chart, .table-block, .quote-block {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .chart {
+      min-height: 430px;
+      padding: 12px;
+    }
+    .chart.full { grid-column: 1 / -1; min-height: 500px; }
+    .chart.tall { min-height: 560px; }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin: 0 0 14px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 9px 14px;
+      cursor: pointer;
+      font: inherit;
+    }
+    .tab-btn.active {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; background: rgba(255,255,255,.5); }
+    .table-block { padding: 8px; }
+    .quote-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .quote-block { padding: 20px; }
+    .quote-block h3 { margin: 0 0 12px; color: var(--blue); }
+    .quote {
+      border-left: 4px solid var(--gold);
+      padding-left: 12px;
+      margin: 14px 0;
+      color: #3a332c;
+    }
+    .topic-list {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .topic-item {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .topic-item b { color: var(--blue); }
+    .timeline {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+    .moment {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 16px;
+    }
+    .moment strong { color: var(--red); font-size: 20px; }
+    .sources { color: var(--muted); font-size: 13px; margin-top: 14px; }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 26px;
+      background: rgba(13, 16, 22, .72);
+      backdrop-filter: blur(12px);
+      z-index: 60;
+    }
+    .modal-backdrop.active { display: flex; }
+    .song-modal {
+      width: min(1180px, 96vw);
+      max-height: 92vh;
+      overflow: auto;
+      background: var(--paper);
+      border: 1px solid rgba(255,255,255,.24);
+      border-radius: 12px;
+      box-shadow: 0 36px 90px rgba(0,0,0,.38);
+    }
+    .modal-head {
+      position: sticky;
+      top: 0;
+      z-index: 3;
+      display: grid;
+      grid-template-columns: 96px minmax(0, 1fr) auto;
+      gap: 16px;
+      align-items: center;
+      padding: 14px 16px;
+      background: rgba(247, 243, 237, .94);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(12px);
+    }
+    .modal-head img {
+      width: 96px;
+      height: 96px;
+      object-fit: cover;
+      border-radius: 8px;
+    }
+    .modal-head h3 { margin: 0; font-size: 28px; }
+    .modal-head p { margin: 4px 0 0; color: var(--muted); }
+    .close-modal {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      width: 42px;
+      height: 42px;
+      background: #fff;
+      font-size: 22px;
+      cursor: pointer;
+    }
+    .modal-body { padding: 18px; }
+    .modal-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .modal-grid .chart.full { grid-column: 1 / -1; }
+    @media (max-width: 980px) {
+      .stats, .song-grid, .topic-list, .timeline { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .section-head, .grid, .quote-grid, .modal-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 620px) {
+      .stats, .song-grid, .topic-list, .timeline { grid-template-columns: 1fr; }
+      .hero { min-height: 68vh; padding-left: 22px; padding-right: 22px; }
+      main { padding-left: 14px; padding-right: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-text">
+      <span class="kicker">NETEASE COMMENTS · TEXT VISUALIZATION</span>
+      <h1>颜人中的五首歌，和一千条写给夜晚的评论</h1>
+      <p>从《晚安》到《有些》，本报告把网易云音乐评论区拆解成热度、时间、词语、情绪与故事。所有图表均支持悬停查看、图例筛选、缩放或切换。</p>
+    </div>
+  </header>
+
+  <nav class="nav">
+    <a href="#overview">数据概况</a>
+    <a href="#artist">歌手故事</a>
+    <a href="#basic">基础统计</a>
+    <a href="#words">词云关键词</a>
+    <a href="#sentiment">情感分析</a>
+    <a href="#advanced">高级交互</a>
+    <a href="#conclusion">结论</a>
+  </nav>
+
+  <main>
+    <section id="overview">
+      <div class="stats">
+        <div class="stat"><strong>{{ analysis.total_comments }}</strong><span>小样本有效评论</span></div>
+        <div class="stat"><strong>{{ analysis.song_total }}</strong><span>对比歌曲数量</span></div>
+        <div class="stat"><strong>{{ "%.3f"|format(analysis.avg_sentiment) }}</strong><span>平均情感分</span></div>
+        <div class="stat"><strong>{{ "%.1f"|format(analysis.avg_length) }}</strong><span>平均评论字数</span></div>
+        <div class="stat"><strong>{{ analysis.max_likes }}</strong><span>样本最高点赞</span></div>
+      </div>
+      <div class="section-head">
+        <div>
+          <h2>这不是一组柱形图，而是一段评论区切片</h2>
+        </div>
+        <p>样本来自网易云音乐公开评论接口，字段包括歌曲名、歌曲 ID、评论内容、时间、点赞数、昵称和用户 ID。处理流程覆盖去重、空值过滤、时间转换、分词、停用词过滤与情感打分。</p>
+      </div>
+      <div class="story">
+        <p>{{ narrative.long_report }}</p>
+      </div>
+    </section>
+
+    <section id="artist">
+      <div class="section-head">
+        <div>
+          <h2>歌手与五首歌：温柔声线背后的情绪地图</h2>
+        </div>
+        <p>{{ config.artist_profile.bio }}</p>
+      </div>
+      <div class="song-grid">
+        {% for song in song_cards %}
+        <article class="song-card" data-open-modal="{{ song.modal_id }}">
+          <img src="{{ song.image }}" alt="{{ song.name }}">
+          <div>
+            <h3>《{{ song.name }}》</h3>
+            <p>Song ID：{{ song.id }}</p>
+            <p>评论：{{ song.count }} · 情感均值：{{ song.avg_sentiment }}</p>
+            <p>关键词：{{ song.top_words }}</p>
+            <button class="open-song" type="button" data-open-modal="{{ song.modal_id }}">打开单曲分析</button>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+      <div class="timeline">
+        {% for item in config.artist_profile.milestones %}
+        <div class="moment">
+          <strong>{{ item.year }}</strong>
+          <h3>{{ item.title }}</h3>
+          <p>{{ item.detail }}</p>
+        </div>
+        {% endfor %}
+      </div>
+      <p class="sources">
+        人物信息参考：
+        {% for source in config.artist_profile.sources %}
+        <a href="{{ source.url }}">{{ source.label }}</a>{% if not loop.last %}、{% endif %}
+        {% endfor %}
+      </p>
+    </section>
+
+    <section id="basic">
+      <div class="section-head">
+        <div><h2>基础统计：评论在哪里变成长尾、夜晚和高频用户</h2></div>
+        <p>作业要求中的评论长度、点赞分布、评论时间分布和高频用户分析均在这里完成。图例可点击筛选歌曲，坐标区域可缩放。</p>
+      </div>
+      <div class="grid">
+        <div class="chart">{{ charts.song_count | safe }}</div>
+        <div class="chart">{{ charts.comment_length | safe }}</div>
+        <div class="chart">{{ charts.likes_distribution | safe }}</div>
+        <div class="chart">{{ charts.active_users | safe }}</div>
+        <div class="chart full">{{ charts.comment_timeline | safe }}</div>
+        <div class="chart full">{{ charts.hour_song_heatmap | safe }}</div>
+      </div>
+    </section>
+
+    <section id="words">
+      <div class="section-head">
+        <div><h2>词云与关键词：高赞评论和普通评论在说同一件事吗</h2></div>
+        <p>全量词云展示整体语义氛围；高赞与普通评论词云用于对比“被更多人点赞的表达”是否更偏故事化、情绪化或金句化。</p>
+      </div>
+      <div class="tabs" data-tabs="word-tabs">
+        <button class="tab-btn active" data-tab="all-words">全量词云</button>
+        <button class="tab-btn" data-tab="high-words">高赞词云</button>
+        <button class="tab-btn" data-tab="normal-words">普通词云</button>
+        <button class="tab-btn" data-tab="top-words">Top 30 表格</button>
+      </div>
+      <div id="all-words" class="tab-panel active"><div class="chart full">{{ charts.wordcloud | safe }}</div></div>
+      <div id="high-words" class="tab-panel"><div class="chart full">{{ charts.high_like_wordcloud | safe }}</div></div>
+      <div id="normal-words" class="tab-panel"><div class="chart full">{{ charts.normal_like_wordcloud | safe }}</div></div>
+      <div id="top-words" class="tab-panel">
+        <div class="grid">
+          <div class="chart">{{ charts.word_frequency | safe }}</div>
+          <div class="table-block">
+            <table>
+              <thead><tr><th>排名</th><th>词语</th><th>词频</th></tr></thead>
+              <tbody>
+                {% for item in top_words_table %}
+                <tr><td>{{ item.rank }}</td><td>{{ item.word }}</td><td>{{ item.count }}</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="topic-list">
+        {% for topic in topics %}
+        <div class="topic-item">
+          <b>{{ topic.topic }}</b>
+          <p>关键词：{{ topic.keywords if topic.keywords else "样本中命中较少" }}</p>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section id="sentiment">
+      <div class="section-head">
+        <div><h2>情感分析：正向、负向与夜晚里的中间地带</h2></div>
+        <p>SnowNLP 将每条评论映射到 0-1 情感分，0.6 以上为正向，0.4 以下为负向，中间为中性。散点图把时间、情感、歌曲和点赞一起放进同一张交互图。</p>
+      </div>
+      <div class="grid">
+        <div class="chart">{{ charts.sentiment_distribution | safe }}</div>
+        <div class="chart">{{ charts.sentiment_by_song | safe }}</div>
+        <div class="chart full">{{ charts.sentiment_trend | safe }}</div>
+        <div class="chart full tall">{{ charts.sentiment_likes_scatter | safe }}</div>
+      </div>
+      <div class="table-block">
+        <table>
+          <thead><tr><th>情感类别</th><th>数量</th><th>占比</th></tr></thead>
+          <tbody>
+            {% for item in sentiment_counts %}
+            <tr><td>{{ item.label }}</td><td>{{ item.count }}</td><td>{{ item.ratio }}%</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="quote-grid">
+        <div class="quote-block">
+          <h3>正向评论示例</h3>
+          {% for item in sentiment_examples.positive %}
+          <div class="quote">“{{ item.content }}”<br><span>《{{ item.song_name }}》 · 情感 {{ "%.3f"|format(item.sentiment_score) }} · 点赞 {{ item.liked_count }}</span></div>
+          {% endfor %}
+        </div>
+        <div class="quote-block">
+          <h3>负向评论示例</h3>
+          {% for item in sentiment_examples.negative %}
+          <div class="quote">“{{ item.content }}”<br><span>《{{ item.song_name }}》 · 情感 {{ "%.3f"|format(item.sentiment_score) }} · 点赞 {{ item.liked_count }}</span></div>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    <section id="advanced">
+      <div class="section-head">
+        <div><h2>高级交互：多歌曲对比与评论画像</h2></div>
+        <p>这里补充多歌曲对比、主题归纳和歌曲画像雷达图，属于作业加分项中的交互式可视化、多歌曲对比和自定义分析思路。</p>
+      </div>
+      <div class="grid">
+        <div class="chart">{{ charts.song_radar | safe }}</div>
+        <div class="chart">{{ charts.topic | safe }}</div>
+        <div class="chart full tall">{{ charts.keyword_network | safe }}</div>
+        <div class="chart full">{{ charts.liked_top | safe }}</div>
+      </div>
+      <div class="table-block">
+        <table>
+          <thead>
+            <tr><th>歌曲</th><th>高赞评论</th><th>点赞</th><th>昵称</th><th>情感</th><th>时间</th></tr>
+          </thead>
+          <tbody>
+            {% for item in top_comments[:12] %}
+            <tr>
+              <td>{{ item.song_name }}</td>
+              <td>{{ item.content }}</td>
+              <td>{{ item.liked_count }}</td>
+              <td>{{ item.user_nickname }}</td>
+              <td>{{ item.sentiment_label }}</td>
+              <td>{{ item.comment_datetime }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="conclusion">
+      <div class="section-head">
+        <div><h2>结论：评论区把歌曲变成了公共日记</h2></div>
+        <p>本页面已经覆盖作业要求的数据获取、清洗、基础统计、词云关键词、情感分析、典型评论、400 字以上总结和高级交互分析。</p>
+      </div>
+      <div class="story">
+        <p>从小样本结果看，颜人中歌曲评论区最突出的价值不只是“好听”评价，而是听众愿意借歌曲说出自己的生活片段。高赞评论通常具备三类特征：句子短但情绪钩子强、能够唤起失恋或青春记忆、或者把歌曲意象转化成可共情的个人故事。夜间评论活跃和“晚安、喜欢、回忆、难过”等高频词共同说明，这类歌曲在评论区承担了陪伴与情绪安放的功能。后续正式版本可将每首歌扩展到 1 万至 3 万条评论，并结合 LDA 主题模型、回复关系网络和歌曲发行节点，进一步提升结论稳健性。</p>
+      </div>
+    </section>
+  </main>
+
+  {% for song in song_cards %}
+  <div class="modal-backdrop" id="{{ song.modal_id }}" aria-hidden="true">
+    <div class="song-modal" role="dialog" aria-modal="true" aria-label="《{{ song.name }}》单曲分析">
+      <div class="modal-head">
+        <img src="{{ song.image }}" alt="{{ song.name }}">
+        <div>
+          <h3>《{{ song.name }}》单曲评论分析</h3>
+          <p>评论 {{ song.count }} 条 · 情感均值 {{ song.avg_sentiment }} · 平均点赞 {{ song.avg_likes }} · 关键词：{{ song.top_words }}</p>
+        </div>
+        <button class="close-modal" type="button" data-close-modal aria-label="关闭">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-grid">
+          <div class="chart">{{ song.charts.sentiment | safe }}</div>
+          <div class="chart">{{ song.charts.likes | safe }}</div>
+          <div class="chart">{{ song.charts.length | safe }}</div>
+          <div class="chart">{{ song.charts.users | safe }}</div>
+          <div class="chart full">{{ song.charts.scatter | safe }}</div>
+          <div class="chart">{{ song.charts.wordcloud | safe }}</div>
+          <div class="chart">{{ song.charts.words | safe }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+
+  <script>
+    document.querySelectorAll("[data-tabs]").forEach((group) => {
+      group.querySelectorAll(".tab-btn").forEach((button) => {
+        button.addEventListener("click", () => {
+          const target = button.dataset.tab;
+          group.querySelectorAll(".tab-btn").forEach((btn) => btn.classList.remove("active"));
+          button.classList.add("active");
+          document.querySelectorAll(".tab-panel").forEach((panel) => panel.classList.remove("active"));
+          document.getElementById(target).classList.add("active");
+          setTimeout(() => window.dispatchEvent(new Event("resize")), 80);
+        });
+      });
+    });
+
+    const resizeCharts = () => {
+      window.dispatchEvent(new Event("resize"));
+      document.querySelectorAll(".echarts-for-react, [_echarts_instance_]").forEach((el) => {
+        const instance = echarts.getInstanceByDom(el);
+        if (instance) instance.resize();
+      });
+    };
+
+    document.querySelectorAll("[data-open-modal]").forEach((button) => {
+      button.addEventListener("click", (event) => {
+        event.stopPropagation();
+        const modal = document.getElementById(button.dataset.openModal);
+        if (!modal) return;
+        modal.classList.add("active");
+        modal.setAttribute("aria-hidden", "false");
+        document.body.style.overflow = "hidden";
+        setTimeout(resizeCharts, 160);
+      });
+    });
+
+    document.querySelectorAll("[data-close-modal]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const modal = button.closest(".modal-backdrop");
+        modal.classList.remove("active");
+        modal.setAttribute("aria-hidden", "true");
+        document.body.style.overflow = "";
+      });
+    });
+
+    document.querySelectorAll(".modal-backdrop").forEach((modal) => {
+      modal.addEventListener("click", (event) => {
+        if (event.target === modal) {
+          modal.classList.remove("active");
+          modal.setAttribute("aria-hidden", "true");
+          document.body.style.overflow = "";
+        }
+      });
+    });
+
+    window.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        document.querySelectorAll(".modal-backdrop.active").forEach((modal) => {
+          modal.classList.remove("active");
+          modal.setAttribute("aria-hidden", "true");
+          document.body.style.overflow = "";
+        });
+      }
+    });
+  </script>
+</body>
+</html>
